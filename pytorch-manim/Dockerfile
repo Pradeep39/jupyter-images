@@ -4,6 +4,7 @@
 # Added, as root at build time (what pip/conda can't do inside a running server):
 #   dvisvgm + texlive-latex-extra  Manim's MathTex: LaTeX -> DVI -> SVG
 #   libcairo2-dev + pkg-config     pycairo has no Linux wheels, so pip compiles it against the system Cairo
+#   libpango1.0-dev                ManimPango has no Python 3.14 Linux wheels either; it compiles against Pango
 # Then Manim 0.22.1 from pip (0.19.x pins PyAV < 14, which has no Python 3.14 wheels).
 ARG BASE=quay.io/jupyter/pytorch-notebook:cuda12-2026-12-07
 FROM ${BASE}
@@ -17,6 +18,7 @@ RUN apt-get update \
       dvisvgm \
       texlive-latex-extra \
       libcairo2-dev \
+      libpango1.0-dev \
       pkg-config \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 
