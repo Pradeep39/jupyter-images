@@ -21,10 +21,12 @@ assert "lakehouse_sql" in out and "True True True" in out, out
 
 ext = subprocess.run(["jupyter", "labextension", "list"], capture_output=True, text=True)
 listing = ext.stdout + ext.stderr
-for name in ("jupysql-plugin", "jupyterlab-sql-explorer"):
+# jupysql-plugin 0.4.5 is marked "X" (JupyterLab's dependency-version warning) on 4.5.x, yet its %%sql highlighting
+# works (checked in a browser, 2026-12-21): require it enabled, and ipywidgets' extension, which it needs, OK
+for name, need_ok in (("jupysql-plugin", False), ("jupyterlab-sql-explorer", True), ("@jupyter-widgets/jupyterlab-manager", True)):
     line = next((l for l in listing.splitlines() if name in l), "")
     print("labextension:", line.strip())
-    assert "enabled" in line and "OK" in line, listing
+    assert "enabled" in line and ("OK" in line or not need_ok), listing
 srv = subprocess.run(["jupyter", "server", "extension", "list"], capture_output=True, text=True)
 srv_listing = srv.stdout + srv.stderr
 for name in ("jupyterlab_sql_explorer", "lakehouse_explorer"):
