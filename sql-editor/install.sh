@@ -11,9 +11,11 @@ case "$1" in
     # npm's global folder: jupyterlab_sql_editor's language servers only look there (npm root -g), not in
     # jupyter-lsp's extra_node_roots. A throwaway npm cache: as root in a Jupyter image $HOME is the notebook user's,
     # and a root-owned ~/.npm there breaks the image's fix-permissions.
+    export npm_config_update_notifier=false
     npm install -g --cache /tmp/npm-cache sql-language-server@1.7.1
-    rm -rf /tmp/npm-cache
-    chmod -R a+rX "$(npm root -g)/sql-language-server"
+    chmod -R a+rX "$(npm root -g --cache /tmp/npm-cache)/sql-language-server"
+    # every npm command also writes logs to ~/.npm: remove it (and the throwaway cache) before the user steps run
+    rm -rf /tmp/npm-cache "${HOME:?}/.npm"
     ;;
   python)
     PY=${PYTHON:-python3}
