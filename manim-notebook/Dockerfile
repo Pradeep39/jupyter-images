@@ -13,6 +13,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends nodejs npm \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 COPY sql-editor /tmp/sql-editor
+ENV NOTEBOOK_HOME=/manim
 RUN sh /tmp/sql-editor/install.sh node \
  && sh /tmp/sql-editor/install.sh python \
  && python3 -m pip install --no-cache-dir "jupyterhub==5.5.4" \

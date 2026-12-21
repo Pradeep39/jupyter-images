@@ -27,6 +27,7 @@ RUN apt-get update \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 # The SQL editor (sql-editor/, shared with manim-notebook): %%trino and %%sparksql cells with autocomplete
 COPY sql-editor /tmp/sql-editor
+ENV NOTEBOOK_HOME=/home/jovyan
 RUN sh /tmp/sql-editor/install.sh node
 
 USER ${NB_UID}

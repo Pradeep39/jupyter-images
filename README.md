@@ -36,9 +36,20 @@ SELECT * FROM central_park_daily ORDER BY tmax DESC
 SELECT obs_date, tmax FROM lake.noaa_gold.central_park_daily WHERE tmax >= 100
 ```
 
-Autocomplete of catalogs, tables and columns comes from a schema file each magic writes: run a cell with `-r all` once
-(it regenerates the file and shows no rows), then `tab` or `.` completes names. `--dataframe NAME` captures the result
+Autocomplete of catalogs, tables and columns comes from a schema file each magic writes to `~/.local`: run a cell
+with `-r all` once (it regenerates the file and shows no rows), then `tab` or `.` completes names. jupyterlab_sql_editor's
+language servers look for sql-language-server only in npm's global folder, and its settings overrides assume
+`/home/jovyan`; `install.sh` installs it there and rewrites the overrides with the image's `NOTEBOOK_HOME`. `--dataframe NAME` captures the result
 (a Spark DataFrame for `%%sparksql`, pandas for `%%trino`), `-o grid` shows an interactive grid.
+
+**Database sidebar.** [jupyterlab-sql-explorer](https://github.com/groupnotes/jupyterlab-sql-explorer) adds a tree of
+schemas, tables (and views) and columns, and a SQL console. It knows MySQL, PostgreSQL, Oracle, Hive and SQLite;
+`lakehouse_explorer`, a small server extension, adds Trino and presets the connection "lakehouse" (Trino, catalog
+`lake`, as your JupyterHub user), so the Iceberg tables are there with nothing to set up.
+
+**DuckDB kernel.** [duckdb_kernel](https://github.com/suyin1203/duckdb_kernel) (kernels "duckdbSQL" and "duckdb
+(Connection)") runs SQL on an in-process DuckDB. It does not reach the Iceberg catalog: DuckDB's Iceberg extension
+signs requests (SigV4) only for AWS services, and RustFS's catalog requires signing.
 
 `%%sparksql` is written for classic PySpark with a local JVM; `lakehouse_sql` adds a small shim so it runs on a Spark
 Connect session (the session is found and connected on first use, results convert with Connect's own `toPandas()`, and
