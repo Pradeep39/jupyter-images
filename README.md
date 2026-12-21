@@ -5,9 +5,11 @@ Container images for the notebook servers at notebooks.pradeepr.cloud, the Jupyt
 
 | Image | For | Contents |
 |---|---|---|
+| [`ghcr.io/pradeep39/spark-python`](https://github.com/Pradeep39/jupyter-images/pkgs/container/spark-python) | Each notebook user's Spark Connect server and its executors (arm64 and amd64) | Spark 4.1.4 with Python 3.11 and 3.14 (numpy, pandas, pyarrow), matching the notebook images, so Python UDFs work over Spark Connect |
 | [`ghcr.io/pradeep39/pytorch-manim`](https://github.com/Pradeep39/jupyter-images/pkgs/container/pytorch-manim) | The "Extra large" server on the RTX 4090 node (amd64) | Jupyter's PyTorch CUDA 12 image + Manim 0.22.1 with LaTeX (`MathTex`), `dvisvgm` and Cairo |
 
-The servers on the Raspberry Pis use the stock `manimcommunity/manim` image.
+The servers on the Raspberry Pis use the stock `manimcommunity/manim` image. Their Python is 3.11; `pytorch-manim`'s is 3.14. Spark Connect runs a notebook's Python UDFs on the
+executors' Python, which must be the same minor version, so `spark-python` carries both and each server picks one.
 
 ## How it's built
 
