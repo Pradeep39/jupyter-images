@@ -5,8 +5,7 @@
 #   dvisvgm + texlive-latex-extra  Manim's MathTex: LaTeX -> DVI -> SVG
 #   libcairo2-dev + pkg-config     pycairo has no Linux wheels, so pip compiles it against the system Cairo
 #   libpango1.0-dev                ManimPango has no Python 3.14 Linux wheels either; it compiles against Pango
-#   nodejs + npm                   sql-language-server, autocomplete for the SQL editor's %%trino and %%sparksql cells
-# Then Manim 0.22.1 from pip (0.19.x pins PyAV < 14, which has no Python 3.14 wheels), and the SQL editor (sql-editor/).
+# Then Manim 0.22.1 from pip (0.19.x pins PyAV < 14, which has no Python 3.14 wheels), and JupySQL with the Database sidebar (sql-editor/).
 # Build context: the repository root (docker build -f pytorch-manim/Dockerfile .).
 ARG BASE=quay.io/jupyter/pytorch-notebook:cuda12-2026-12-07
 FROM ${BASE}
@@ -22,16 +21,12 @@ RUN apt-get update \
       libcairo2-dev \
       libpango1.0-dev \
       pkg-config \
-      nodejs \
-      npm \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
-# The SQL editor (sql-editor/, shared with manim-notebook): %%trino and %%sparksql cells with autocomplete
+# SQL (sql-editor/, shared with manim-notebook): JupySQL's %%sql on the lakehouse and the Database sidebar
 COPY sql-editor /tmp/sql-editor
-ENV NOTEBOOK_HOME=/home/jovyan
-RUN sh /tmp/sql-editor/install.sh node
 
 USER ${NB_UID}
 RUN pip install --no-cache-dir "manim==0.22.1" \
- && sh /tmp/sql-editor/install.sh python \
+ && sh /tmp/sql-editor/install.sh \
  && fix-permissions "${CONDA_DIR}" \
  && fix-permissions "/home/${NB_USER}"

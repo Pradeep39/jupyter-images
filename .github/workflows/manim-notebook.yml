@@ -31,7 +31,7 @@ jobs:
       - name: Build (amd64, for the smoke test)
         run: docker buildx build --pull --load --platform linux/amd64 -t smoke -f manim-notebook/Dockerfile .
 
-      - name: Smoke test (kernel magics, JupyterLab extensions, sql-language-server)
+      - name: Smoke test (JupySQL magics, JupyterLab extensions, Database sidebar)
         run: docker run --rm -v "$PWD/sql-editor/smoke_test.py:/tmp/smoke_test.py:ro" smoke python3 /tmp/smoke_test.py
 
       - name: Build and push both platforms (main only)

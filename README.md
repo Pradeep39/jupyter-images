@@ -23,32 +23,32 @@ Why an image and not `pip install manim` in the server: pycairo has no Linux whe
 library, and `MathTex` needs `dvisvgm`; both come from apt, which needs root, so they have to be added at build time.
 Anything installed inside a running server is also lost when it restarts.
 
-## The SQL editor (`sql-editor/`)
+## SQL in the notebooks (`sql-editor/`)
 
-Both notebook images carry [jupyterlab_sql_editor](https://github.com/CybercentreCanada/jupyterlab-sql-editor) and a
-small IPython extension, `lakehouse_sql`, that every kernel loads:
+Both notebook images carry [JupySQL](https://github.com/ploomber/jupysql) with
+[jupysql-plugin](https://github.com/ploomber/jupysql-plugin) (highlighting and formatting of `%%sql` cells), set up by
+`lakehouse_sql`, an IPython extension every kernel loads:
 
 ```
-%%trino --schema noaa_gold -l 10          # Trino, catalog "lake", as your JupyterHub user
-SELECT * FROM central_park_daily ORDER BY tmax DESC
+%%sql                                   -- Trino, catalog "lake" (the default connection), as your JupyterHub user
+SELECT * FROM noaa_gold.central_park_daily ORDER BY tmax DESC LIMIT 10
 
-%%sparksql -l 10 --view hot               # your own Spark Connect server (SPARK_REMOTE), in memory
-SELECT obs_date, tmax FROM lake.noaa_gold.central_park_daily WHERE tmax >= 100
+%sqlcmd tables --schema noaa_gold       -- browse: tables, then columns
+%sqlcmd columns --table dim_station --schema noaa_gold
+
+%lakehouse_spark                        -- connect your own Spark Connect server (SPARK_REMOTE) as "spark"
+%%sql spark
+SELECT state, avg(tavg_anomaly_f) FROM lake.noaa_gold.state_annual GROUP BY state
+%sql lake                               -- back to Trino
 ```
 
-Autocomplete of catalogs, tables and columns comes from a schema file each magic writes to `~/.local`: run a cell
-with `-r all` once (it regenerates the file and shows no rows), then `tab` or `.` completes names. jupyterlab_sql_editor's
-language servers look for sql-language-server only in npm's global folder, and its settings overrides assume
-`/home/jovyan`; `install.sh` installs it there and rewrites the overrides with the image's `NOTEBOOK_HOME`. `--dataframe NAME` captures the result
-(a Spark DataFrame for `%%sparksql`, pandas for `%%trino`), `-o grid` shows an interactive grid.
+`r = %sql SELECT ...` keeps a result; `r.DataFrame()` turns it into pandas. `lakehouse_sql` also names the columns of
+Spark Connect results before display (JupySQL draws their table before it knows the names, so they showed as
+"Field 1, Field 2").
 
 **Database sidebar.** [jupyterlab-sql-explorer](https://github.com/groupnotes/jupyterlab-sql-explorer) adds a tree of
-schemas, tables (and views) and columns, and a SQL console. It knows MySQL, PostgreSQL, Oracle, Hive and SQLite;
-[lakehouse-explorer](https://github.com/Pradeep39/lakehouse-explorer), a small server extension, adds Trino and presets
-the connection "lakehouse" (Trino, catalog `lake`, as your JupyterHub user), so the Iceberg tables are there with nothing
-to set up.
+schemas, tables (and views) and columns, and a SQL console;
+[lakehouse-explorer](https://github.com/Pradeep39/lakehouse-explorer) adds Trino to it and presets the connection
+"lakehouse" (Trino, catalog `lake`, as your JupyterHub user).
 
-`%%sparksql` is written for classic PySpark with a local JVM; `lakehouse_sql` adds a small shim so it runs on a Spark
-Connect session (the session is found and connected on first use, results convert with Connect's own `toPandas()`, and
-the Spark UI link is skipped). It also lists two catalogs for the schema file, because jupyterlab_sql_editor 1.10
-ignores a single catalog without a comma. `install.sh` is run by both Dockerfiles; `smoke_test.py` checks each image.
+`install.sh` is run by both Dockerfiles; `smoke_test.py` checks each image.
