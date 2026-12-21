@@ -2,8 +2,7 @@
 1. a real kernel starts with lakehouse_sql loaded and the %%trino and %%sparksql cell magics registered;
 2. JupyterLab has the jupyterlab-sql-editor and jupyterlab-lsp extensions enabled;
 3. jupyterlab_sql_editor's Trino and Spark SQL language servers load, pointed at the schema files in the user's home;
-4. the Database sidebar (jupyterlab-sql-explorer) is on, with Trino and the "lakehouse" connection;
-5. the DuckDB kernel runs SQL."""
+4. the Database sidebar (jupyterlab-sql-explorer) is on, with Trino and the "lakehouse" connection."""
 import json
 import os
 import subprocess
@@ -60,10 +59,4 @@ print("explorer connections:", conns)
 assert any(c["name"] == "lakehouse" and c["subtype"] == 7 for c in conns), conns
 assert engine.check_pass("lakehouse") == (True, None)
 
-# 5. the DuckDB kernel runs SQL
-nb = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell("SELECT 6 * 7 AS answer;")])
-NotebookClient(nb, timeout=120, kernel_name="duckdb").execute()
-outs = json.dumps(nb.cells[0].outputs)
-print("duckdb kernel:", outs[:160])
-assert "42" in outs, outs
 print("SQL editor smoke test: ok")

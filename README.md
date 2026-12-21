@@ -47,10 +47,6 @@ schemas, tables (and views) and columns, and a SQL console. It knows MySQL, Post
 `lakehouse_explorer`, a small server extension, adds Trino and presets the connection "lakehouse" (Trino, catalog
 `lake`, as your JupyterHub user), so the Iceberg tables are there with nothing to set up.
 
-**DuckDB kernel.** [duckdb_kernel](https://github.com/suyin1203/duckdb_kernel) (kernels "duckdbSQL" and "duckdb
-(Connection)") runs SQL on an in-process DuckDB. It does not reach the Iceberg catalog: DuckDB's Iceberg extension
-signs requests (SigV4) only for AWS services, and RustFS's catalog requires signing.
-
 `%%sparksql` is written for classic PySpark with a local JVM; `lakehouse_sql` adds a small shim so it runs on a Spark
 Connect session (the session is found and connected on first use, results convert with Connect's own `toPandas()`, and
 the Spark UI link is skipped). It also lists two catalogs for the schema file, because jupyterlab_sql_editor 1.10

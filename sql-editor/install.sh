@@ -17,11 +17,10 @@ case "$1" in
     ;;
   python)
     PY=${PYTHON:-python3}
-    # the SQL editor (%%trino, %%sparksql), the Database sidebar (jupyterlab-sql-explorer, with Trino added by
-    # lakehouse_explorer) and the DuckDB kernel (its kernelspecs ship with the package: no "duckdb_kernel install",
-    # which rewrites the python3 kernelspec)
+    # the SQL editor (%%trino, %%sparksql) and the Database sidebar (jupyterlab-sql-explorer, Trino added by
+    # lakehouse_explorer)
     "$PY" -m pip install --no-cache-dir "jupyterlab_sql_editor[trino]==1.10.0" "pyspark-client>=4.1,<4.2" pandas pyarrow \
-      "jupyterlab-sql-explorer==0.2.1" "trino[sqlalchemy]" duckdb "duckdb_kernel==0.5.0" tabulate
+      "jupyterlab-sql-explorer==0.2.1" "trino[sqlalchemy]"
     PREFIX=$("$PY" -c 'import sys; print(sys.prefix)')
     SITE=$("$PY" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
     install -m 644 "$HERE/lakehouse_sql.py" "$SITE/lakehouse_sql.py"
