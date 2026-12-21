@@ -11,6 +11,11 @@ import sys
 import nbformat
 from nbclient import NotebookClient
 
+import jupyterlab
+from packaging.version import Version
+print("jupyterlab", jupyterlab.__version__)
+assert Version(jupyterlab.__version__) >= Version("4.5.6"), "jupyterlab-lsp 5.3 needs JupyterLab >= 4.5.6"
+
 os.environ.setdefault("SPARK_REMOTE", "sc://localhost:15002")      # %%sparksql loads only with a Spark Connect server
 nb = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell(
     "ip = get_ipython(); print(sorted(ip.extension_manager.loaded)); "

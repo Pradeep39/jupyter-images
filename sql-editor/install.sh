@@ -21,7 +21,10 @@ case "$1" in
     PY=${PYTHON:-python3}
     # the SQL editor (%%trino, %%sparksql) and the Database sidebar: jupyterlab-sql-explorer with Trino and the
     # "lakehouse" connection, from github.com/Pradeep39/lakehouse-explorer (installing it enables its server extension)
-    "$PY" -m pip install --no-cache-dir "jupyterlab_sql_editor[trino]==1.10.0" "pyspark-client>=4.1,<4.2" pandas pyarrow \
+    # JupyterLab >= 4.5.6: jupyterlab-lsp 5.3's frontend needs it (on 4.5.0 it never leaves "Initializing...", so SQL
+    # cells get neither highlighting nor completion); Notebook moves with it
+    "$PY" -m pip install --no-cache-dir "jupyterlab>=4.5.6,<5" "notebook>=7.5,<8" \
+      "jupyterlab_sql_editor[trino]==1.10.0" "pyspark-client>=4.1,<4.2" pandas pyarrow \
       "lakehouse-explorer @ https://github.com/Pradeep39/lakehouse-explorer/archive/refs/tags/v0.1.0.tar.gz"
     PREFIX=$("$PY" -c 'import sys; print(sys.prefix)')
     SITE=$("$PY" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
