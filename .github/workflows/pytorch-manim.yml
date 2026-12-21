@@ -50,9 +50,14 @@ jobs:
           "$IMAGE:${{ steps.tag.outputs.tag }}" python3 /tmp/smoke_test.py
 
       - name: Smoke test, SQL (JupySQL magics, JupyterLab extensions, Database sidebar)
-        run: >
-          docker run --rm -v "$PWD/sql-editor/smoke_test.py:/tmp/smoke_test.py:ro"
-          "$IMAGE:${{ steps.tag.outputs.tag }}" python3 /tmp/smoke_test.py
+        shell: bash
+        run: |
+          # on failure, the last lines become annotations (readable without the raw log)
+          set -o pipefail
+          if ! docker run --rm -v "$PWD/sql-editor/smoke_test.py:/tmp/smoke_test.py:ro" "$IMAGE:${{ steps.tag.outputs.tag }}" python3 /tmp/smoke_test.py 2>&1 | tee smoke.log; then
+            tail -n 40 smoke.log | sed 's/^/::error::/'
+            exit 1
+          fi
 
       - name: Push (main only)
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
