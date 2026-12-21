@@ -5,7 +5,7 @@
 #   dvisvgm + texlive-latex-extra  Manim's MathTex: LaTeX -> DVI -> SVG
 #   libcairo2-dev + pkg-config     pycairo has no Linux wheels, so pip compiles it against the system Cairo
 #   libpango1.0-dev                ManimPango has no Python 3.14 Linux wheels either; it compiles against Pango
-# Then Manim 0.22.1 from pip (0.19.x pins PyAV < 14, which has no Python 3.14 wheels), and JupySQL with the Database sidebar (sql-editor/).
+# Then Manim 0.22.1 from pip (0.19.x pins PyAV < 14, which has no Python 3.14 wheels), and JupySQL with the Lakehouse sidebar (sql-editor/).
 # Build context: the repository root (docker build -f pytorch-manim/Dockerfile .).
 ARG BASE=quay.io/jupyter/pytorch-notebook:cuda12-2026-12-07
 FROM ${BASE}
@@ -22,7 +22,7 @@ RUN apt-get update \
       libpango1.0-dev \
       pkg-config \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
-# SQL (sql-editor/, shared with manim-notebook): JupySQL's %%sql on the lakehouse and the Database sidebar
+# SQL (sql-editor/, shared with manim-notebook): JupySQL's %%sql on the lakehouse and the Lakehouse sidebar
 COPY sql-editor /tmp/sql-editor
 
 USER ${NB_UID}

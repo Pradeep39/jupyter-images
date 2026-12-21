@@ -46,9 +46,9 @@ SELECT state, avg(tavg_anomaly_f) FROM lake.noaa_gold.state_annual GROUP BY stat
 Spark Connect results before display (JupySQL draws their table before it knows the names, so they showed as
 "Field 1, Field 2").
 
-**Database sidebar.** [jupyterlab-sql-explorer](https://github.com/groupnotes/jupyterlab-sql-explorer) adds a tree of
-schemas, tables (and views) and columns, and a SQL console;
-[lakehouse-explorer](https://github.com/Pradeep39/lakehouse-explorer) adds Trino to it and presets the connection
-"lakehouse" (Trino, catalog `lake`, as your JupyterHub user).
+**Lakehouse sidebar.** [lakehouse-explorer](https://github.com/Pradeep39/lakehouse-explorer) adds a tree of Trino's
+catalog `lake` on the left, read as your JupyterHub user: schemas, then Tables / Views, then each table's columns with
+their types (partition columns marked **P**), loaded as you expand them. Double-click a table for a `%%sql` cell in
+the notebook; right-click it to preview its first 100 rows.
 
 `install.sh` is run by both Dockerfiles; `smoke_test.py` checks each image.

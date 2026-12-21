@@ -31,7 +31,7 @@ jobs:
       - name: Build (amd64, for the smoke test)
         run: docker buildx build --pull --load --platform linux/amd64 -t smoke -f manim-notebook/Dockerfile .
 
-      - name: Smoke test (JupySQL magics, JupyterLab extensions, Database sidebar)
+      - name: Smoke test (JupySQL magics, JupyterLab extensions, Lakehouse sidebar)
         shell: bash
         run: |
           # on failure, the last lines become annotations (readable without the raw log)

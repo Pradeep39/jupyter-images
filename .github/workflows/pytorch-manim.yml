@@ -49,7 +49,7 @@ jobs:
           docker run --rm -v "$PWD/pytorch-manim/smoke_test.py:/tmp/smoke_test.py:ro"
           "$IMAGE:${{ steps.tag.outputs.tag }}" python3 /tmp/smoke_test.py
 
-      - name: Smoke test, SQL (JupySQL magics, JupyterLab extensions, Database sidebar)
+      - name: Smoke test, SQL (JupySQL magics, JupyterLab extensions, Lakehouse sidebar)
         shell: bash
         run: |
           # on failure, the last lines become annotations (readable without the raw log)
