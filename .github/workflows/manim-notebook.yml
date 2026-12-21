@@ -1,0 +1,43 @@
+name: manim-notebook image
+
+on:
+  push:
+    branches: [main]
+    paths: ["manim-notebook/**", "sql-editor/**", ".github/workflows/manim-notebook.yml"]
+  pull_request:
+    paths: ["manim-notebook/**", "sql-editor/**", ".github/workflows/manim-notebook.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/pradeep39/manim-notebook
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3      # the Pis are arm64
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Tag
+        id: tag
+        run: echo "tag=$(date -u +%Y-%m-%d)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Build (amd64, for the smoke test)
+        run: docker buildx build --pull --load --platform linux/amd64 -t smoke -f manim-notebook/Dockerfile .
+
+      - name: Smoke test (kernel magics, JupyterLab extensions, sql-language-server)
+        run: docker run --rm -v "$PWD/sql-editor/smoke_test.py:/tmp/smoke_test.py:ro" smoke python3 /tmp/smoke_test.py
+
+      - name: Build and push both platforms (main only)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker buildx build --platform linux/amd64,linux/arm64 --push \
+            -t "$IMAGE:${{ steps.tag.outputs.tag }}" -t "$IMAGE:latest" -f manim-notebook/Dockerfile .
+          echo "pushed $IMAGE:${{ steps.tag.outputs.tag }}" >> "$GITHUB_STEP_SUMMARY"

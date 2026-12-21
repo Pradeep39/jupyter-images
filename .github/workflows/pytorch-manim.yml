@@ -3,9 +3,9 @@ name: pytorch-manim image
 on:
   push:
     branches: [main]
-    paths: ["pytorch-manim/**", ".github/workflows/pytorch-manim.yml"]
+    paths: ["pytorch-manim/**", "sql-editor/**", ".github/workflows/pytorch-manim.yml"]
   pull_request:
-    paths: ["pytorch-manim/**", ".github/workflows/pytorch-manim.yml"]
+    paths: ["pytorch-manim/**", "sql-editor/**", ".github/workflows/pytorch-manim.yml"]
   workflow_dispatch:
 
 permissions:
@@ -33,11 +33,16 @@ jobs:
         run: echo "tag=$(date -u +%Y-%m-%d)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
       - name: Build
-        run: docker build --pull -t "$IMAGE:${{ steps.tag.outputs.tag }}" pytorch-manim
+        run: docker build --pull -t "$IMAGE:${{ steps.tag.outputs.tag }}" -f pytorch-manim/Dockerfile .
 
       - name: Smoke test (MathTex, Text, one blog notebook, torch)
         run: >
           docker run --rm -v "$PWD/pytorch-manim/smoke_test.py:/tmp/smoke_test.py:ro"
+          "$IMAGE:${{ steps.tag.outputs.tag }}" python3 /tmp/smoke_test.py
+
+      - name: Smoke test, SQL editor (kernel magics, JupyterLab extensions, sql-language-server)
+        run: >
+          docker run --rm -v "$PWD/sql-editor/smoke_test.py:/tmp/smoke_test.py:ro"
           "$IMAGE:${{ steps.tag.outputs.tag }}" python3 /tmp/smoke_test.py
 
       - name: Push (main only)

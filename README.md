@@ -6,9 +6,10 @@ Container images for the notebook servers at notebooks.pradeepr.cloud, the Jupyt
 | Image | For | Contents |
 |---|---|---|
 | [`ghcr.io/pradeep39/spark-python`](https://github.com/Pradeep39/jupyter-images/pkgs/container/spark-python) | Each notebook user's Spark Connect server and its executors (arm64 and amd64) | Spark 4.1.4 with Python 3.11 and 3.14 (numpy, pandas, pyarrow), matching the notebook images, so Python UDFs work over Spark Connect |
+| [`ghcr.io/pradeep39/manim-notebook`](https://github.com/Pradeep39/jupyter-images/pkgs/container/manim-notebook) | The "Standard" and "Large" servers on the Raspberry Pis (arm64) | `manimcommunity/manim:v0.19.1` + the SQL editor + JupyterHub 5.5.4 |
 | [`ghcr.io/pradeep39/pytorch-manim`](https://github.com/Pradeep39/jupyter-images/pkgs/container/pytorch-manim) | The "Extra large" server on the RTX 4090 node (amd64) | Jupyter's PyTorch CUDA 12 image + Manim 0.22.1 with LaTeX (`MathTex`), `dvisvgm` and Cairo |
 
-The servers on the Raspberry Pis use the stock `manimcommunity/manim` image. Their Python is 3.11; `pytorch-manim`'s is 3.14. Spark Connect runs a notebook's Python UDFs on the
+The servers on the Raspberry Pis use `manim-notebook`, the stock `manimcommunity/manim` image plus the SQL editor. Their Python is 3.11; `pytorch-manim`'s is 3.14. Spark Connect runs a notebook's Python UDFs on the
 executors' Python, which must be the same minor version, so `spark-python` carries both and each server picks one.
 
 ## How it's built
@@ -21,3 +22,25 @@ renders, and one of the blog's notebooks runs top to bottom. Only images that pa
 Why an image and not `pip install manim` in the server: pycairo has no Linux wheels and needs the system Cairo
 library, and `MathTex` needs `dvisvgm`; both come from apt, which needs root, so they have to be added at build time.
 Anything installed inside a running server is also lost when it restarts.
+
+## The SQL editor (`sql-editor/`)
+
+Both notebook images carry [jupyterlab_sql_editor](https://github.com/CybercentreCanada/jupyterlab-sql-editor) and a
+small IPython extension, `lakehouse_sql`, that every kernel loads:
+
+```
+%%trino --schema noaa_gold -l 10          # Trino, catalog "lake", as your JupyterHub user
+SELECT * FROM central_park_daily ORDER BY tmax DESC
+
+%%sparksql -l 10 --view hot               # your own Spark Connect server (SPARK_REMOTE), in memory
+SELECT obs_date, tmax FROM lake.noaa_gold.central_park_daily WHERE tmax >= 100
+```
+
+Autocomplete of catalogs, tables and columns comes from a schema file each magic writes: run a cell with `-r all` once
+(it regenerates the file and shows no rows), then `tab` or `.` completes names. `--dataframe NAME` captures the result
+(a Spark DataFrame for `%%sparksql`, pandas for `%%trino`), `-o grid` shows an interactive grid.
+
+`%%sparksql` is written for classic PySpark with a local JVM; `lakehouse_sql` adds a small shim so it runs on a Spark
+Connect session (the session is found and connected on first use, results convert with Connect's own `toPandas()`, and
+the Spark UI link is skipped). It also lists two catalogs for the schema file, because jupyterlab_sql_editor 1.10
+ignores a single catalog without a comma. `install.sh` is run by both Dockerfiles; `smoke_test.py` checks each image.
