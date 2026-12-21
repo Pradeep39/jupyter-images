@@ -33,7 +33,16 @@ jobs:
         run: echo "tag=$(date -u +%Y-%m-%d)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
       - name: Build
-        run: docker build --pull -t "$IMAGE:${{ steps.tag.outputs.tag }}" -f pytorch-manim/Dockerfile .
+        shell: bash
+        run: |
+          # on failure, the last lines and the disk space become annotations (readable without the raw log)
+          set -o pipefail
+          if ! docker build --pull --progress=plain -t "$IMAGE:${{ steps.tag.outputs.tag }}" -f pytorch-manim/Dockerfile . 2>&1 | tee build.log; then
+            tail -n 30 build.log | sed 's/^/::error::/'
+            df -h / | sed 's/^/::error::disk /'
+            exit 1
+          fi
+          df -h /
 
       - name: Smoke test (MathTex, Text, one blog notebook, torch)
         run: >
