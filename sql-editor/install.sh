@@ -17,19 +17,16 @@ case "$1" in
     ;;
   python)
     PY=${PYTHON:-python3}
-    # the SQL editor (%%trino, %%sparksql) and the Database sidebar (jupyterlab-sql-explorer, Trino added by
-    # lakehouse_explorer)
+    # the SQL editor (%%trino, %%sparksql) and the Database sidebar: jupyterlab-sql-explorer with Trino and the
+    # "lakehouse" connection, from github.com/Pradeep39/lakehouse-explorer (installing it enables its server extension)
     "$PY" -m pip install --no-cache-dir "jupyterlab_sql_editor[trino]==1.10.0" "pyspark-client>=4.1,<4.2" pandas pyarrow \
-      "jupyterlab-sql-explorer==0.2.1" "trino[sqlalchemy]"
+      "lakehouse-explorer @ https://github.com/Pradeep39/lakehouse-explorer/archive/refs/tags/v0.1.0.tar.gz"
     PREFIX=$("$PY" -c 'import sys; print(sys.prefix)')
     SITE=$("$PY" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
     install -m 644 "$HERE/lakehouse_sql.py" "$SITE/lakehouse_sql.py"
-    install -m 644 "$HERE/lakehouse_explorer.py" "$SITE/lakehouse_explorer.py"
     install -d "$PREFIX/etc/ipython" "$PREFIX/etc/jupyter/jupyter_server_config.d"
     install -m 644 "$HERE/ipython_config.py" "$PREFIX/etc/ipython/ipython_config.py"
     install -m 644 "$HERE/ipython_config.py" "$PREFIX/etc/ipython/ipython_kernel_config.py"
-    echo '{"ServerApp": {"jpserver_extensions": {"lakehouse_explorer": true}}}' \
-      > "$PREFIX/etc/jupyter/jupyter_server_config.d/lakehouse_explorer.json"
     # the extension's own settings overrides point the Trino and Spark language servers at /home/jovyan/.local;
     # rewrite them with this image's home so autocomplete reads the schema files the magics actually write
     HOME_DIR=${NOTEBOOK_HOME:?set NOTEBOOK_HOME to the home of the notebook user}

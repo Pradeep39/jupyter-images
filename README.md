@@ -44,8 +44,9 @@ language servers look for sql-language-server only in npm's global folder, and i
 
 **Database sidebar.** [jupyterlab-sql-explorer](https://github.com/groupnotes/jupyterlab-sql-explorer) adds a tree of
 schemas, tables (and views) and columns, and a SQL console. It knows MySQL, PostgreSQL, Oracle, Hive and SQLite;
-`lakehouse_explorer`, a small server extension, adds Trino and presets the connection "lakehouse" (Trino, catalog
-`lake`, as your JupyterHub user), so the Iceberg tables are there with nothing to set up.
+[lakehouse-explorer](https://github.com/Pradeep39/lakehouse-explorer), a small server extension, adds Trino and presets
+the connection "lakehouse" (Trino, catalog `lake`, as your JupyterHub user), so the Iceberg tables are there with nothing
+to set up.
 
 `%%sparksql` is written for classic PySpark with a local JVM; `lakehouse_sql` adds a small shim so it runs on a Spark
 Connect session (the session is found and connected on first use, results convert with Connect's own `toPandas()`, and
