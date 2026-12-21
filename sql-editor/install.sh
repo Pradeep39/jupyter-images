@@ -7,7 +7,10 @@ set -eux
 HERE=$(cd "$(dirname "$0")" && pwd)
 case "$1" in
   node)
-    npm install -g --prefix /opt/sql-language-server sql-language-server@1.7.1
+    # a throwaway npm cache: as root in a Jupyter image $HOME is the notebook user's, and a root-owned ~/.npm there
+    # breaks the image's fix-permissions
+    npm install -g --prefix /opt/sql-language-server --cache /tmp/npm-cache sql-language-server@1.7.1
+    rm -rf /tmp/npm-cache
     chmod -R a+rX /opt/sql-language-server
     ;;
   python)
